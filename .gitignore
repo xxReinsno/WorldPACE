@@ -1,0 +1,13 @@
+workspace/
+packages/
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.pt
+*.pth
+*.safetensors
+*.env
+.env*
+wandb/
+configs/paforcing3/*.json

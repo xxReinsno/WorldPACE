@@ -1,0 +1,32 @@
+[job]
+task = "vfm"
+experiment = "paforcing3_track1_self_forcing_only"
+project = "robotwin_cosmos3_paforcing"
+group = "track1"
+name = "${oc.env:COSMOS3_RUN_NAME}"
+wandb_mode = "disabled"
+
+[model]
+precision = "bfloat16"
+
+[model.parallelism]
+data_parallel_shard_degree = 8
+data_parallel_replicate_degree = 1
+context_parallel_shard_degree = 1
+
+[model.activation_checkpointing]
+mode = "full"
+
+[model.tokenizer]
+vae_path = "${oc.env:WAN_VAE_PATH}"
+
+[optimizer]
+lr = 0.00001
+
+[trainer]
+max_iter = 20000
+logging_iter = 20
+
+[checkpoint]
+load_path = "${oc.env:BASE_CHECKPOINT_PATH}"
+save_iter = 5000
