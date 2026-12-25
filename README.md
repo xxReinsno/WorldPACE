@@ -1,14 +1,40 @@
+<div align="center">
+
 # WorldPACE
 
-**Physically Aligned Post-Training for Reliable World Modeling**
+### Physically Aligned Post-Training for Reliable World Modeling
 
-When a gripper misses a bottle, a video predictor may still lift it. WorldPACE learns from actions that lead to different outcomes and trains on its own predicted history. This repository contains the Cosmos 3-Nano implementation for action-conditioned RoboTwin Track 1 rollouts.
+[![arXiv](https://img.shields.io/badge/arXiv-2612.40834-b31b1b)](https://arxiv.org/abs/2612.40834)
+[![Project](https://img.shields.io/badge/Project-WorldPACE-008579)](https://xxreinsno.github.io/worldpace/)
+[![Video](https://img.shields.io/badge/Video-02%3A03-354457)](https://xxreinsno.github.io/worldpace/demo.mp4)
 
-[Method](paforcing3/model_mixin.py) · [Data](DATA.md) · [Evaluation](paforcing3/evaluate.py) · [Experiments](configs/paforcing3)
+Yuquan Xue · Chuanrui Zhang · Zhiliang Zhu · Zhirui Fang · Jinwei Liu · Baorui Ma · Ziwei Wang
+
+[**Installation**](#quick-start) · [**Data preparation**](DATA.md) · [**Training recipes**](configs/paforcing3) · [**Rollout evaluation**](paforcing3/evaluate.py) · [**Citation**](#citation)
+
+</div>
+
+**What happens when a robot closes its gripper beside a bottle?** A video model can show the bottle rising even when the grasp fails. WorldPACE trains action-conditioned world models to predict the outcome of contact and carry that outcome forward across a long rollout.
+
+[![WorldPACE interaction examples, method and results](assets/worldpace.png)](https://xxreinsno.github.io/worldpace/)
+
+## Method
+
+- **Value-guided experience calibration** steers a frozen policy toward actions with different predicted values. Executing the actions provides examples of both successful and failed interactions. [Trajectory format](DATA.md)
+- **Physically aligned forcing** trains the world model on its own generated history. Spatial and temporal feature losses anchor predictions to the recorded observations. [Training step](paforcing3/model_mixin.py) · [Losses and history sampling](paforcing3/mechanisms.py)
+
+## Cosmos 3 on WorldArena 2.0
+
+| Overall score ↑ | All trajectories | Out of distribution |
+|:---|---:|---:|
+| Base | 33.0 | 33.3 |
+| **WorldPACE** | **46.4** | **50.1** |
+
+The scores come from [Table 1 of the paper](https://arxiv.org/pdf/2612.40834). The [project page](https://xxreinsno.github.io/worldpace/#results) includes the metric breakdown and real-robot demonstrations.
 
 ## Quick start
 
-Use Linux, a CUDA 13.0 compatible driver, Git and uv. The training pipeline uses a single node with eight dedicated GPUs. The setup script checks out NVIDIA Cosmos Framework at revision `7cfaf7854b2114eda5deb36250a7e8f00c64d69e` and uses its Python 3.13 training environment.
+This repository provides the Cosmos 3-Nano implementation for RoboTwin Track 1. Use Linux, a CUDA 13.0 compatible driver, Git and uv. The training pipeline uses a single node with eight dedicated GPUs. The setup script checks out NVIDIA Cosmos Framework at revision `7cfaf7854b2114eda5deb36250a7e8f00c64d69e` and uses its Python 3.13 training environment.
 
 ```bash
 git clone https://github.com/xxReinsno/WorldPACE.git
@@ -50,3 +76,18 @@ Run the same command with the same run name, code and configuration to resume. I
 ## Scope and verification
 
 This code consumes precollected VEC trajectories. It includes eight training recipes, model extensions and long-horizon evaluation. Policy training, robot control and collection infrastructure are separate. The CPU tests cover temporal visibility, gradients, action alignment, sampler resume and rollout boundaries. A fresh GPU run of this portable package is pending.
+
+## Citation
+
+```bibtex
+@misc{xue2026worldpace,
+  title = {{WorldPACE}: Physically Aligned Post-Training for Reliable World Modeling},
+  author = {Xue, Yuquan and Zhang, Chuanrui and Zhu, Zhiliang and Fang, Zhirui and
+            Liu, Jinwei and Ma, Baorui and Wang, Ziwei},
+  year = {2026},
+  eprint = {2612.40834},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.RO},
+  url = {https://arxiv.org/abs/2612.40834}
+}
+```
